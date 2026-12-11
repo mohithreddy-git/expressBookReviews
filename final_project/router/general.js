@@ -106,68 +106,119 @@ public_users.get('/review/:isbn', function (req, res) {
 /**
  * Task 10: Retrieve all books using async/await with Axios.
  * @param {string} [baseUrl=BASE_URL]
- * @returns {Promise<object>}
+ * @returns {Promise<object|null>}
  */
 async function getAllBooksAsync(baseUrl = BASE_URL) {
-  const response = await axios.get(`${baseUrl}/`);
-  return response.data;
+  try {
+    const response = await axios.get(`${baseUrl}/`);
+    const data = response.data;
+    if (!data || Object.keys(data).length === 0) {
+      console.log("No books found.");
+      return null;
+    }
+    console.log(data);
+    return data;
+  } catch (error) {
+    console.error(
+      "Error retrieving all books:",
+      error.response ? error.response.data : error.message
+    );
+    return null;
+  }
 }
 
 /**
  * Task 11: Search for book details by ISBN using Promises with Axios.
  * @param {string|number} isbn
  * @param {string} [baseUrl=BASE_URL]
- * @returns {Promise<object>}
+ * @returns {Promise<object|null>}
  */
 function getBookByISBNPromise(isbn, baseUrl = BASE_URL) {
   return axios
     .get(`${baseUrl}/isbn/${encodeURIComponent(isbn)}`)
-    .then((response) => response.data);
+    .then((response) => {
+      const data = response.data;
+      if (!data || Object.keys(data).length === 0) {
+        console.log(`Book with ISBN ${isbn} not found.`);
+        return null;
+      }
+      console.log(data);
+      return data;
+    })
+    .catch((error) => {
+      console.error(
+        `Error retrieving book with ISBN ${isbn}:`,
+        error.response ? error.response.data : error.message
+      );
+      return null;
+    });
 }
 
 /**
  * Task 12: Search for book details by Author using async/await with Axios.
  * @param {string} author
  * @param {string} [baseUrl=BASE_URL]
- * @returns {Promise<object>}
+ * @returns {Promise<object|null>}
  */
 async function getBooksByAuthorAsync(author, baseUrl = BASE_URL) {
-  const response = await axios.get(`${baseUrl}/author/${encodeURIComponent(author)}`);
-  return response.data;
+  try {
+    const response = await axios.get(`${baseUrl}/author/${encodeURIComponent(author)}`);
+    const data = response.data;
+    if (!data || !data.booksbyauthor || data.booksbyauthor.length === 0) {
+      console.log(`No books found by author "${author}".`);
+      return null;
+    }
+    console.log(data);
+    return data;
+  } catch (error) {
+    console.error(
+      `Error retrieving books by author "${author}":`,
+      error.response ? error.response.data : error.message
+    );
+    return null;
+  }
 }
 
 /**
  * Task 13: Search for book details by Title using Promises with Axios.
  * @param {string} title
  * @param {string} [baseUrl=BASE_URL]
- * @returns {Promise<object>}
+ * @returns {Promise<object|null>}
  */
 function getBooksByTitlePromise(title, baseUrl = BASE_URL) {
   return axios
     .get(`${baseUrl}/title/${encodeURIComponent(title)}`)
-    .then((response) => response.data);
+    .then((response) => {
+      const data = response.data;
+      if (!data || !data.booksbytitle || data.booksbytitle.length === 0) {
+        console.log(`No books found with title "${title}".`);
+        return null;
+      }
+      console.log(data);
+      return data;
+    })
+    .catch((error) => {
+      console.error(
+        `Error retrieving books with title "${title}":`,
+        error.response ? error.response.data : error.message
+      );
+      return null;
+    });
 }
 
 if (require.main === module) {
   (async () => {
-    try {
-      console.log("--- Task 10: All Books (Async/Await + Axios) ---");
-      console.log(await getAllBooksAsync());
+    console.log("--- Task 10: All Books (Async/Await + Axios) ---");
+    await getAllBooksAsync();
 
-      console.log("--- Task 11: Book by ISBN 1 (Promise + Axios) ---");
-      const bookByIsbn = await getBookByISBNPromise(1);
-      console.log(bookByIsbn);
+    console.log("--- Task 11: Book by ISBN 1 (Promise + Axios) ---");
+    await getBookByISBNPromise(1);
 
-      console.log("--- Task 12: Books by Author 'Chinua Achebe' (Async/Await + Axios) ---");
-      console.log(await getBooksByAuthorAsync("Chinua Achebe"));
+    console.log("--- Task 12: Books by Author 'Chinua Achebe' (Async/Await + Axios) ---");
+    await getBooksByAuthorAsync("Chinua Achebe");
 
-      console.log("--- Task 13: Books by Title 'Things Fall Apart' (Promise + Axios) ---");
-      const booksByTitle = await getBooksByTitlePromise("Things Fall Apart");
-      console.log(booksByTitle);
-    } catch (error) {
-      console.error("Axios client error:", error.message);
-      process.exitCode = 1;
-    }
+    console.log("--- Task 13: Books by Title 'Things Fall Apart' (Promise + Axios) ---");
+    await getBooksByTitlePromise("Things Fall Apart");
   })();
 }
 
